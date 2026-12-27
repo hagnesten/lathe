@@ -1457,6 +1457,7 @@ void play::drawing_view_fill ( world::world& in, const drawing_eye& eye, float a
 	decals_gather ( in, eye.place, eye.sees, out.decals );
 	splats_gather ( in, eye.place, eye.sees, out.splats );
 	filtering_gather ( in, eye, out.filters );
+	filtering_passes ( in, eye, out.passes );
 	livening_gather ( in, out.living );
 	livening_herds ( in, out.herds );
 	flaring_gather ( in, eye, out.flares, out.flare );

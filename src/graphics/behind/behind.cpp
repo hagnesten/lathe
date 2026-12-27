@@ -194,12 +194,22 @@ bool graphics::behind_take ( gpu::commands list, behind_scene& scene ) {
 
 	behind_drawer& drawer = *scene.by;
 	behind_picture& into = *scene.into;
+	bool fine = behind_stop ( list, scene ) && ( into.mips > 0 || behind_make ( drawer, scene.light, scene.pass.width, scene.pass.height, into ) ) && behind_fill ( list, drawer, into );
+
+	return behind_go ( list, scene ) && fine;
+
+}
+
+bool graphics::behind_stop ( gpu::commands list, behind_scene& scene ) {
 
 	gpu::pass_end ( list );
 
-	bool fine = ( into.mips > 0 || behind_make ( drawer, scene.light, scene.pass.width, scene.pass.height, into ) ) && ( scene.samples == 1 || resolving_draw ( *scene.resolving, list, scene.samples_set, scene.light, scene.pass.width, scene.pass.height, scene.samples, scene.gain ) );
+	return scene.samples == 1 || resolving_draw ( *scene.resolving, list, scene.samples_set, scene.light, scene.pass.width, scene.pass.height, scene.samples, scene.gain );
 
-	fine = fine && behind_fill ( list, drawer, into );
+}
+
+bool graphics::behind_go ( gpu::commands list, behind_scene& scene ) {
+
 	scene.pass.colors [ 0 ].load = gpu::load_choice::LOAD;
 	scene.pass.depth.load = gpu::load_choice::LOAD;
 
@@ -209,6 +219,6 @@ bool graphics::behind_take ( gpu::commands list, behind_scene& scene ) {
 	gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( scene.pass.width ), static_cast < float > ( scene.pass.height ) );
 	gpu::scissor_set ( list, 0, 0, scene.pass.width, scene.pass.height );
 
-	return fine;
+	return true;
 
 }

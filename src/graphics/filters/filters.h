@@ -44,6 +44,8 @@ namespace graphics {
 
 	};
 
+	typedef bool ( *filter_compile ) ( const stock::text& root, const stock::text& code, paint_program& out );
+
 	struct filter_picture {
 
 		gpu::texture light [ 2 ];
@@ -67,19 +69,23 @@ namespace graphics {
 
 	bool filters_read ( void* context, const char* name, const char* from, stock::text& path, stock::text& source );
 
+	bool filters_build ( const stock::text& root, const stock::text& code, const char* entry, const stock::text& source, bool ( *reader ) ( void*, const char*, const char*, stock::text&, stock::text& ), const char* refused, paint_program& out );
+
 	bool filters_compile ( const stock::text& root, const stock::text& code, paint_program& out );
 
 	void filters_fill ( post_drawer& post, filter_slot& into, paint_program& read );
 
 	int32_t filters_find ( const stock::list < filter_slot >& slots, stock::name file );
 
-	int32_t filters_file ( mesh_drawer& meshes, post_drawer& post, stock::list < filter_slot >& slots, stock::name file );
+	int32_t filters_file ( mesh_drawer& meshes, post_drawer& post, stock::list < filter_slot >& slots, stock::name file, filter_compile compile = filters_compile );
 
-	int32_t filters_reload ( mesh_drawer& meshes, post_drawer& post, stock::list < filter_slot >& slots, const stock::text& path );
+	int32_t filters_reload ( mesh_drawer& meshes, post_drawer& post, stock::list < filter_slot >& slots, const stock::text& path, filter_compile compile = filters_compile );
 
 	bool filters_ready ( mesh_drawer& meshes, post_drawer& post, stock::list < filter_slot >& slots, stock::list < filter_item >& items, bool& marks );
 
 	int32_t filters_count ( const stock::list < filter_item >& items, bool light );
+
+	void filters_knobs ( const filter_run& run, float* knobs );
 
 	bool filters_draw ( const mesh_drawer& meshes, post_drawer& post, const stock::list < filter_slot >& slots, gpu::commands list, const filter_run& run, bool light, gpu::texture from, gpu::texture last, gpu::texture* kept, gpu::texture& out );
 

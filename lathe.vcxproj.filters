@@ -2021,7 +2021,7 @@
       <UniqueIdentifier>{45DD4921-1D82-7251-066D-6CD8724390A1}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\eclipsing\sending">
-      <UniqueIdentifier>{1F3E44D0-B8CF-66F9-5B79-8B5BF22FAA5F}</UniqueIdentifier>
+      <UniqueIdentifier>{6BA1BBF9-013F-41E4-CAD4-9E2BAB21668F}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\eclipsing\sifting">
       <UniqueIdentifier>{63709815-670C-19D2-CBBC-032A2CB56F3E}</UniqueIdentifier>
@@ -2190,6 +2190,9 @@
     </Filter>
     <Filter Include="src\graphics\panels">
       <UniqueIdentifier>{FF5DE7E0-BBDF-A064-58AC-24F78C600346}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\graphics\passes">
+      <UniqueIdentifier>{6D4BCC24-DE50-4BBF-8B2C-959346336C24}</UniqueIdentifier>
     </Filter>
     <Filter Include="src\graphics\pictures">
       <UniqueIdentifier>{B3BDFCB2-67BA-55FD-DA0B-C9287B24B5BF}</UniqueIdentifier>
@@ -9306,6 +9309,9 @@
     <ClCompile Include="src\graphics\panels\panels.cpp">
       <Filter>src\graphics\panels</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\passes\passes.cpp">
+      <Filter>src\graphics\passes</Filter>
+    </ClCompile>
     <ClCompile Include="src\graphics\pictures\pictures.cpp">
       <Filter>src\graphics\pictures</Filter>
     </ClCompile>
@@ -16051,6 +16057,9 @@
     </ClInclude>
     <ClInclude Include="src\graphics\panels\panels.h">
       <Filter>src\graphics\panels</Filter>
+    </ClInclude>
+    <ClInclude Include="src\graphics\passes\passes.h">
+      <Filter>src\graphics\passes</Filter>
     </ClInclude>
     <ClInclude Include="src\graphics\pictures\pictures.h">
       <Filter>src\graphics\pictures</Filter>

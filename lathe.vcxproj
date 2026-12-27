@@ -2389,8 +2389,8 @@
       <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\eclipsing\sending\sending.cpp">
-      <lathe_part>src/graphics/probing/probing.cpp</lathe_part>
-      <lathe_quick_part>src/graphics/lens/lens.cpp</lathe_quick_part>
+      <lathe_part>src/graphics/air/painting/painting.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/air/painting/painting.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\eclipsing\sifting\sifting.cpp">
       <lathe_part>src/graphics/air/painting/painting.cpp</lathe_part>
@@ -2616,6 +2616,10 @@
       <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
     </ClCompile>
+    <ClCompile Include="src\graphics\passes\passes.cpp">
+      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
+    </ClCompile>
     <ClCompile Include="src\graphics\pictures\pictures.cpp">
       <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/grading/grading.cpp</lathe_quick_part>
@@ -2701,123 +2705,123 @@
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\shapes\shapes.cpp">
-      <lathe_part>src/graphics/palettes/palettes.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\sheaves\sheaves.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\sheets\sheets.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\shelves\shelves.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\shifting\shifting.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\shines\shines.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\showing\showing.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\shrouding\shrouding.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\sights\sights.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\silvers\silvers.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\skies\skies.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\skinning\skinning.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\slices\slices.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\slides\slides.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\snapping\snapping.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\softening\softening.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\softness\softness.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\solids\solids.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\splats\laying\laying.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\splats\ordering\ordering.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\splats\sketching\sketching.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\splats\stowing\stowing.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\splats\veils\veils.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\spreading\spreading.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\sprites\sprites.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/canvas/canvas.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\staging\staging.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\standing\standing.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\stays\stays.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\steadying\steadying.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\stencils\stencils.cpp">
-      <lathe_part>src/graphics/sheaves/sheaves.cpp</lathe_part>
+      <lathe_part>src/graphics/shapes/shapes.cpp</lathe_part>
       <lathe_quick_part>src/graphics/repeats/repeats.cpp</lathe_quick_part>
     </ClCompile>
     <ClCompile Include="src\graphics\stills\developing\developing.cpp">
@@ -9468,6 +9472,7 @@
     <ClInclude Include="src\graphics\paints\paints.h" />
     <ClInclude Include="src\graphics\palettes\palettes.h" />
     <ClInclude Include="src\graphics\panels\panels.h" />
+    <ClInclude Include="src\graphics\passes\passes.h" />
     <ClInclude Include="src\graphics\pictures\pictures.h" />
     <ClInclude Include="src\graphics\picturing\picturing.h" />
     <ClInclude Include="src\graphics\pieces\pieces.h" />

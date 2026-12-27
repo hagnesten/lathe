@@ -1,6 +1,6 @@
 # The frame graph
 
-A frame graph is a list of drawing passes that say which textures they read and write before anything is drawn (`src/graphics/graph`). From that list it drops the passes nothing uses, makes the textures that live only inside the frame, lets textures whose lives do not meet share memory, and picks what each pass loads and stores. It is for code built with the engine; the 3D views' own passes are recorded directly and do not go through it.
+A frame graph is a list of drawing passes that say which textures they read and write before anything is drawn (`src/graphics/graph`). From that list it drops the passes nothing uses, makes the textures that live only inside the frame, lets textures whose lives do not meet share memory, and picks what each pass loads and stores. A game puts its own passes into one with a [`pass_3d`](play.md#your-own-passes). Engine code fills one as below; the 3D views' own passes are recorded directly and do not go through it.
 
 ## A frame
 
@@ -58,7 +58,7 @@ Here `glow_set` stands for whatever makes the bind set, and `bright_draw` is wri
 | --- | --- |
 | `graph_import` | A texture made elsewhere, such as the screen. What it holds is kept, and passes that write it are kept |
 | `graph_create` | A texture for this frame, sized by `width` and `height`, or by `scale` of the graph's size when they are 0 |
-| `graph_export` | Keeps a created texture, and the passes that write it, to the end of the frame |
+| `graph_export` | Keeps a created texture, and the passes that write it, to the end of the frame, and lets later drawing sample it |
 | `graph_real` | Inside a pass's work, the texture behind a graph texture |
 
 A created texture takes one from the pool with the same format, size, mips and uses, or makes it. It goes back when the last pass that uses it is done, so a later texture of the same kind takes the same memory. `graph_pool_trim ( pool, on, frames )` frees textures not used for that many frames, and `graph_pool_drop` frees them all.

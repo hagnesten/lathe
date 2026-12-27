@@ -167,7 +167,7 @@ void graphics::graph_export ( graph& frame, graph_texture texture ) {
 
 uint32_t graphics::graph_uses_of ( const graph& frame, int32_t resource ) {
 
-	uint32_t uses = 0;
+	uint32_t uses = frame.resources [ resource ].exported ? GPU_TEXTURE_SAMPLED : 0;
 
 	for ( const graph_pass& pass : frame.passes ) {
 

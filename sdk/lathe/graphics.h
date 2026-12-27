@@ -338,6 +338,32 @@ namespace lathe {
 
 	};
 
+	enum pass_3d_stage : uint32_t {
+
+		PASS_3D_PICTURE,
+		PASS_3D_LIGHT,
+		PASS_3D_SOLID,
+		PASS_3D_SHOWN
+
+	};
+
+	struct pass_3d {
+
+		text file;
+		text picture;
+		text first;
+		text second;
+		text third;
+		text writes;
+		vector4 own;
+		float size = 1.0f;
+		int32_t order = 0;
+		uint32_t stage = PASS_3D_PICTURE;
+		bool keep = false;
+		bool spare [ 3 ] = { };
+
+	};
+
 	struct camera_picture {
 
 		text name;

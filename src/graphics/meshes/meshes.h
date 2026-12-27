@@ -464,6 +464,7 @@ namespace graphics {
 		sampled_pipeline shine [ 2 ];
 		sampled_pipeline mixed [ 2 ];
 		behind_scene* behind = nullptr;
+		solid_break* broken = nullptr;
 		int32_t behind_binding = 0;
 		const crease_picture* nearby = nullptr;
 		int64_t extra_bytes = 0;

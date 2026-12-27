@@ -21,6 +21,7 @@ namespace graphics {
 		stock::list < stock::text > shines;
 		stock::list < int32_t > samples;
 		stock::list < stock::text > filters;
+		stock::list < stock::text > passes;
 		stock::list < living_item > living;
 		stock::list < herd_item > herds;
 		bool liquids = false;

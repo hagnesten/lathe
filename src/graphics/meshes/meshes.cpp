@@ -1784,7 +1784,7 @@ bool graphics::meshes_bodies_draw ( mesh_drawer& drawer, gpu::commands list, con
 	bool laid = !solids && drawer.splats && drawer.laid.items && !drawer.laid.items->empty ( );
 
 	if ( count <= 0 && !standing && !laid )
-		return true;
+		return solids || !drawer.broken || drawer.broken->work ( list, drawer.broken->data );
 
 	details_view ( view_projection, pixels_high, drawer.detail.error, drawer.detail.fade, drawer.details );
 	details_picture ( eye, drawer.details );
@@ -1812,7 +1812,7 @@ bool graphics::meshes_bodies_draw ( mesh_drawer& drawer, gpu::commands list, con
 	drawer.painting = -1;
 	fine = fine && meshes_draw_solids ( drawer, list, items, count, false );
 
-	return fine && meshes_draw_files ( drawer, list, items, count, false, MESH_BLEND_OPAQUE ) && sheets_draw ( drawer, list, items, count, false ) && meshes_draw_pictures ( drawer, list, items, count, false ) && reliefs_draw ( drawer, list, constants, lamp_set, items, count ) && meshes_draw_skinned ( drawer, list, constants, MESH_DRAW_DATA, lamp_set, items, count, false, MESH_BLEND_OPAQUE ) && ( !drawer.decals || drawer.decals->empty ( ) || decals_draw ( drawer, list, constants, lamp_set, *drawer.decals ) ) && ( !laid || ( laying_points ( drawer, list, constants, lamp_set ) && laying_splats ( drawer, list, constants, lamp_set ) ) ) && ( solids || meshes_draw_blended ( drawer, list, constants, lamp_offset, eye, light.origin, standing, items, count ) );
+	return fine && meshes_draw_files ( drawer, list, items, count, false, MESH_BLEND_OPAQUE ) && sheets_draw ( drawer, list, items, count, false ) && meshes_draw_pictures ( drawer, list, items, count, false ) && reliefs_draw ( drawer, list, constants, lamp_set, items, count ) && meshes_draw_skinned ( drawer, list, constants, MESH_DRAW_DATA, lamp_set, items, count, false, MESH_BLEND_OPAQUE ) && ( !drawer.decals || drawer.decals->empty ( ) || decals_draw ( drawer, list, constants, lamp_set, *drawer.decals ) ) && ( !laid || ( laying_points ( drawer, list, constants, lamp_set ) && laying_splats ( drawer, list, constants, lamp_set ) ) ) && ( solids || ( ( !drawer.broken || drawer.broken->work ( list, drawer.broken->data ) ) && meshes_draw_blended ( drawer, list, constants, lamp_offset, eye, light.origin, standing, items, count ) ) );
 
 }
 

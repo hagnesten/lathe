@@ -40,6 +40,15 @@ namespace graphics {
 
 	};
 
+	typedef bool ( *solid_break_work ) ( gpu::commands list, void* data );
+
+	struct solid_break {
+
+		solid_break_work work = nullptr;
+		void* data = nullptr;
+
+	};
+
 	struct behind_scene {
 
 		behind_drawer* by = nullptr;
@@ -62,6 +71,10 @@ namespace graphics {
 	void behind_drop ( behind_drawer& drawer, behind_picture& which );
 
 	bool behind_fill ( gpu::commands list, behind_drawer& drawer, behind_picture& into );
+
+	bool behind_stop ( gpu::commands list, behind_scene& scene );
+
+	bool behind_go ( gpu::commands list, behind_scene& scene );
 
 	bool behind_take ( gpu::commands list, behind_scene& scene );
 

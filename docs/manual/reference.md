@@ -1905,6 +1905,35 @@ A shader file of the game that changes a camera's picture
 | `order` | `int32_t` | `0` | Filters with a lower number come first |
 | `stage` | `uint32_t` | `FILTER_3D_PICTURE` | Picture changes what is shown; light changes the scene's light, before glow, exposure and tone |
 
+### pass_3d_stage
+
+Where in the frame a `pass_3d` runs
+
+| Value | What it does |
+| --- | --- |
+| `PASS_3D_PICTURE` | Once the frame is finished, before filters |
+| `PASS_3D_LIGHT` | Before glow, exposure and tone |
+| `PASS_3D_SOLID` | After solid things and the sky, before see-through things |
+| `PASS_3D_SHOWN` | Last, at the size of the screen |
+
+### pass_3d
+
+A drawing pass of the game in a camera's frame, which reads and writes pictures by name
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `file` | `text` |  | The .shade file whose pass function says what is written |
+| `picture` | `text` |  | A picture the code may read with picture_at |
+| `first` | `text` |  | What first_at reads: light, picture, or a name another pass writes |
+| `second` | `text` |  | What second_at reads |
+| `third` | `text` |  | What third_at reads |
+| `writes` | `text` |  | The name of what it makes, for later passes; empty changes the frame itself |
+| `own` | `vector4` |  | Four numbers the code reads as at.own |
+| `size` | `float` | `1.0f` | How large what it makes is, beside the frame (0.0625 to 1.0) |
+| `order` | `int32_t` | `0` | Passes with a lower number come first |
+| `stage` | `uint32_t` | `PASS_3D_PICTURE` | Solid runs before see-through things, light before glow and exposure, picture once the frame is finished, shown last at the size of the screen |
+| `keep` | `bool` | `false` | Keeps what it makes for the next frame, where it can read it |
+
 ### camera_picture
 
 Draws what a camera sees into a picture for materials, as for a monitor or a mirror

@@ -229,6 +229,8 @@ namespace graphics {
 
 	void post_end ( post_drawer& drawer );
 
+	gpu::pipeline_desc post_desc ( const post_drawer& drawer, gpu::shader pixel, gpu::format into, const gpu::blend_desc& blend, const char* name );
+
 	gpu::pipeline post_pipeline ( post_drawer& drawer, gpu::shader pixel, gpu::format into, const gpu::blend_desc& blend, const char* name );
 
 	bool post_chain_make ( post_drawer& drawer, post_chain& chain, int32_t width, int32_t height );
@@ -236,6 +238,10 @@ namespace graphics {
 	void post_chain_drop ( post_drawer& drawer, post_chain& chain );
 
 	gpu::bind_set post_set_for ( post_drawer& drawer, const gpu::texture* pictures );
+
+	bool post_black ( post_drawer& drawer, gpu::commands list );
+
+	bool post_fill ( post_drawer& drawer, gpu::commands list, gpu::pipeline pipeline, int32_t width, int32_t height, const gpu::texture* pictures, const float* knobs );
 
 	bool post_pass ( post_drawer& drawer, gpu::commands list, gpu::pipeline pipeline, gpu::texture into, int32_t width, int32_t height, bool keep, const gpu::texture* pictures, const float* knobs, const char* name );
 

@@ -78,16 +78,23 @@ bool graphics::filters_read ( void* context, const char* name, const char* from,
 
 bool graphics::filters_compile ( const stock::text& root, const stock::text& code, paint_program& out ) {
 
-	shade::request asked;
 	stock::text source = stock::writer ( ).add ( "import \"" FILTERS_BUILT_IN "\";\nimport \"" ).add ( code ).add ( "\";\n" ).add ( filters_shader_source ).take ( );
+
+	return filters_build ( root, code, "filter_pixel", source, filters_read, "a filter has its four own numbers and one picture", out );
+
+}
+
+bool graphics::filters_build ( const stock::text& root, const stock::text& code, const char* entry, const stock::text& source, bool ( *reader ) ( void*, const char*, const char*, stock::text&, stock::text& ), const char* refused, paint_program& out ) {
+
+	shade::request asked;
 
 	out = paint_program ( );
 	out.root = root;
 	out.asked.code = code;
 	asked.file = "built-in.shade";
 	asked.source = source.get ( );
-	asked.entry = "filter_pixel";
-	asked.reader = filters_read;
+	asked.entry = entry;
+	asked.reader = reader;
 	asked.reader_context = &out;
 
 	if ( !shade::compile ( asked, out.made ) ) {
@@ -100,7 +107,7 @@ bool graphics::filters_compile ( const stock::text& root, const stock::text& cod
 
 	for ( const shade::resource& one : out.made.reflect.resources )
 		if ( !one.name.starts ( "post_" ) )
-			out.problem = stock::writer ( ).add ( code ).add ( ": " ).add ( one.name ).add ( " cannot be bound: a filter has its four own numbers and one picture" ).take ( );
+			out.problem = stock::writer ( ).add ( code ).add ( ": " ).add ( one.name ).add ( " cannot be bound: " ).add ( refused ).take ( );
 
 	return out.problem.empty ( );
 
@@ -109,8 +116,8 @@ bool graphics::filters_compile ( const stock::text& root, const stock::text& cod
 void graphics::filters_fill ( post_drawer& post, filter_slot& into, paint_program& read ) {
 
 	gpu::shader pixel = read.problem.empty ( ) ? shaders_make ( post.on, read.made ) : gpu::shader ( );
-	gpu::pipeline over_light = pixel.value ? post_pipeline ( post, pixel, post.light, gpu::blend_desc ( ), "filter over light" ) : gpu::pipeline ( );
-	gpu::pipeline over_picture = pixel.value ? post_pipeline ( post, pixel, gpu::format::RGBA8_UNORM, gpu::blend_desc ( ), "filter over the picture" ) : gpu::pipeline ( );
+	gpu::pipeline over_light = pixel.value ? post_pipeline ( post, pixel, post.light, gpu::blend_desc ( ), "filter into light" ) : gpu::pipeline ( );
+	gpu::pipeline over_picture = pixel.value ? post_pipeline ( post, pixel, gpu::format::RGBA8_UNORM, gpu::blend_desc ( ), "filter into the picture" ) : gpu::pipeline ( );
 
 	if ( !over_light.value || !over_picture.value ) {
 
@@ -159,7 +166,7 @@ int32_t graphics::filters_find ( const stock::list < filter_slot >& slots, stock
 
 }
 
-int32_t graphics::filters_file ( mesh_drawer& meshes, post_drawer& post, stock::list < filter_slot >& slots, stock::name file ) {
+int32_t graphics::filters_file ( mesh_drawer& meshes, post_drawer& post, stock::list < filter_slot >& slots, stock::name file, filter_compile compile ) {
 
 	int32_t at = filters_find ( slots, file );
 
@@ -168,7 +175,7 @@ int32_t graphics::filters_file ( mesh_drawer& meshes, post_drawer& post, stock::
 
 	paint_program read;
 
-	filters_compile ( meshes.content_root, stock::text ( file.get ( ) ), read );
+	compile ( meshes.content_root, stock::text ( file.get ( ) ), read );
 	slots.push ( filter_slot ( ) );
 	filters_fill ( post, slots.back ( ), read );
 	notes_say ( meshes.said, slots.back ( ).program.problem );
@@ -177,7 +184,7 @@ int32_t graphics::filters_file ( mesh_drawer& meshes, post_drawer& post, stock::
 
 }
 
-int32_t graphics::filters_reload ( mesh_drawer& meshes, post_drawer& post, stock::list < filter_slot >& slots, const stock::text& path ) {
+int32_t graphics::filters_reload ( mesh_drawer& meshes, post_drawer& post, stock::list < filter_slot >& slots, const stock::text& path, filter_compile compile ) {
 
 	int32_t done = 0;
 
@@ -188,7 +195,7 @@ int32_t graphics::filters_reload ( mesh_drawer& meshes, post_drawer& post, stock
 
 		paint_program read;
 
-		filters_compile ( meshes.content_root, one.program.asked.code, read );
+		compile ( meshes.content_root, one.program.asked.code, read );
 		filters_fill ( post, one, read );
 		notes_say ( meshes.said, one.program.problem );
 		done++;
@@ -239,14 +246,10 @@ int32_t graphics::filters_count ( const stock::list < filter_item >& items, bool
 
 }
 
-bool graphics::filters_draw ( const mesh_drawer& meshes, post_drawer& post, const stock::list < filter_slot >& slots, gpu::commands list, const filter_run& run, bool light, gpu::texture from, gpu::texture last, gpu::texture* kept, gpu::texture& out ) {
+void graphics::filters_knobs ( const filter_run& run, float* knobs ) {
 
-	tools::mark_scope marked ( "filters", tools::mark_group::PASS );
-	int32_t left = filters_count ( *run.items, light );
-	float knobs [ POST_KNOBS ] = { };
 	crease_lens lens;
 
-	out = from;
 	knobs [ 0 ] = static_cast < float > ( run.width );
 	knobs [ 1 ] = static_cast < float > ( run.height );
 	knobs [ 2 ] = static_cast < float > ( run.time );
@@ -263,6 +266,17 @@ bool graphics::filters_draw ( const mesh_drawer& meshes, post_drawer& post, cons
 			knobs [ 8 + i ] = lens.deep_by [ i ];
 
 	}
+
+}
+
+bool graphics::filters_draw ( const mesh_drawer& meshes, post_drawer& post, const stock::list < filter_slot >& slots, gpu::commands list, const filter_run& run, bool light, gpu::texture from, gpu::texture last, gpu::texture* kept, gpu::texture& out ) {
+
+	tools::mark_scope marked ( "filters", tools::mark_group::PASS );
+	int32_t left = filters_count ( *run.items, light );
+	float knobs [ POST_KNOBS ] = { };
+
+	out = from;
+	filters_knobs ( run, knobs );
 
 	for ( const filter_item& one : *run.items ) {
 

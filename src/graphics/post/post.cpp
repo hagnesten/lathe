@@ -444,7 +444,7 @@ bool graphics::post_begin ( post_drawer& drawer, gpu::device on, gpu::format lig
 
 }
 
-gpu::pipeline graphics::post_pipeline ( post_drawer& drawer, gpu::shader pixel, gpu::format into, const gpu::blend_desc& blend, const char* name ) {
+gpu::pipeline_desc graphics::post_desc ( const post_drawer& drawer, gpu::shader pixel, gpu::format into, const gpu::blend_desc& blend, const char* name ) {
 
 	gpu::pipeline_desc desc;
 
@@ -463,7 +463,13 @@ gpu::pipeline graphics::post_pipeline ( post_drawer& drawer, gpu::shader pixel, 
 	desc.color_count = 1;
 	desc.name = name;
 
-	return gpu::pipeline_make ( drawer.on, desc );
+	return desc;
+
+}
+
+gpu::pipeline graphics::post_pipeline ( post_drawer& drawer, gpu::shader pixel, gpu::format into, const gpu::blend_desc& blend, const char* name ) {
+
+	return gpu::pipeline_make ( drawer.on, post_desc ( drawer, pixel, into, blend, name ) );
 
 }
 
@@ -603,16 +609,34 @@ gpu::bind_set graphics::post_set_for ( post_drawer& drawer, const gpu::texture* 
 
 }
 
-bool graphics::post_pass ( post_drawer& drawer, gpu::commands list, gpu::pipeline pipeline, gpu::texture into, int32_t width, int32_t height, bool keep, const gpu::texture* pictures, const float* knobs, const char* name ) {
+bool graphics::post_black ( post_drawer& drawer, gpu::commands list ) {
 
 	const uint8_t black [ 4 ] = { };
-	gpu::bind_set set = post_set_for ( drawer, pictures );
-	gpu::pass_desc pass;
 
 	if ( !drawer.black_filled )
 		drawer.black_filled = gpu::upload_to_texture ( list, drawer.black, 0, 0, black, 4 );
 
-	if ( !set.value || !drawer.black_filled )
+	return drawer.black_filled;
+
+}
+
+bool graphics::post_fill ( post_drawer& drawer, gpu::commands list, gpu::pipeline pipeline, int32_t width, int32_t height, const gpu::texture* pictures, const float* knobs ) {
+
+	gpu::bind_set set = post_set_for ( drawer, pictures );
+
+	gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( width ), static_cast < float > ( height ) );
+	gpu::scissor_set ( list, 0, 0, width, height );
+	drawer.passes++;
+
+	return set.value && gpu::pipeline_set ( list, pipeline ) && gpu::draw_data ( list, knobs, POST_KNOBS * 4 ) && gpu::bind_set_use ( list, 2, set ) && gpu::draw ( list, 3 );
+
+}
+
+bool graphics::post_pass ( post_drawer& drawer, gpu::commands list, gpu::pipeline pipeline, gpu::texture into, int32_t width, int32_t height, bool keep, const gpu::texture* pictures, const float* knobs, const char* name ) {
+
+	gpu::pass_desc pass;
+
+	if ( !post_black ( drawer, list ) )
 		return false;
 
 	pass.colors [ 0 ].target = gpu::texture_view ( drawer.on, into );
@@ -625,13 +649,9 @@ bool graphics::post_pass ( post_drawer& drawer, gpu::commands list, gpu::pipelin
 	if ( !gpu::pass_begin ( list, pass ) )
 		return false;
 
-	gpu::viewport_set ( list, 0.0f, 0.0f, static_cast < float > ( width ), static_cast < float > ( height ) );
-	gpu::scissor_set ( list, 0, 0, width, height );
-
-	bool fine = gpu::pipeline_set ( list, pipeline ) && gpu::draw_data ( list, knobs, POST_KNOBS * 4 ) && gpu::bind_set_use ( list, 2, set ) && gpu::draw ( list, 3 );
+	bool fine = post_fill ( drawer, list, pipeline, width, height, pictures, knobs );
 
 	gpu::pass_end ( list );
-	drawer.passes++;
 
 	return fine;
 

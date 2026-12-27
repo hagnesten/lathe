@@ -74,6 +74,24 @@ namespace graphics {
 
 	bool staging_flares ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, gpu::texture& light, scene_target& target );
 
+	struct staging_solid {
+
+		canvas* paint = nullptr;
+		const scene_view* view = nullptr;
+		const float* view_projection = nullptr;
+		scene_target* target = nullptr;
+		behind_scene* behind = nullptr;
+
+	};
+
+	bool staging_solids ( gpu::commands list, void* data );
+
+	bool staging_passes ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, pass_stage stage, gpu::texture from, scene_target& target, gpu::texture into, gpu::texture& out );
+
+	bool staging_shown ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target );
+
+	void staging_filter_run ( const scene_view& view, const scene_target& target, const float* view_projection, filter_run& out );
+
 	bool staging_filter ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, bool light, gpu::texture from, scene_target& target, gpu::texture& out );
 
 	bool staging_held ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target );

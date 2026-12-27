@@ -156,6 +156,7 @@ bool graphics::staging_render ( canvas& paint, gpu::commands list ) {
 			stowing_ask ( paint.meshes, one.file );
 
 		paint.scenes [ s ].view.deep_filters = filters_ready ( paint.meshes, paint.post, paint.filters, paint.scenes [ s ].view.filters, paint.scenes [ s ].view.mark_filters );
+		passes_ready ( paint.meshes, paint.post, paint.passes, paint.scenes [ s ].view.passes, paint.scenes [ s ].view.deep_filters, paint.scenes [ s ].view.mark_filters );
 		picturing_file ( paint.meshes, paint.scenes [ s ].view.post.dirt );
 		picturing_file ( paint.meshes, paint.scenes [ s ].view.post.bloom_shape );
 		lampshades_gather ( paint.meshes, paint.scenes [ s ].view.light );
@@ -324,20 +325,35 @@ bool graphics::staging_render ( canvas& paint, gpu::commands list ) {
 
 		}
 
-		fine = fine && staging_moved ( paint, list, request.view, lit, target ) && staging_flares ( paint, list, request.view, seen, lit, target ) && staging_filter ( paint, list, request.view, seen, true, lit, target, lit );
+		fine = fine && staging_moved ( paint, list, request.view, lit, target ) && staging_flares ( paint, list, request.view, seen, lit, target ) && staging_passes ( paint, list, request.view, seen, pass_stage::LIGHT, lit, target, gpu::texture ( ), lit ) && staging_filter ( paint, list, request.view, seen, true, lit, target, lit );
 
 		gpu::texture picture = target.color;
 
 		if ( fine && filters_count ( request.view.filters, false ) > 0 )
 			picture = filters_between ( paint.on, target.lit_width, target.lit_height, false, target.filtered.shown [ 0 ] );
 
-		fine = fine && staging_finish ( paint, list, request.view, lit, target, picture ) && staging_filter ( paint, list, request.view, seen, false, picture, target, picture );
+		gpu::texture finished = picture;
+
+		if ( passes_last ( request.view.passes, pass_stage::PICTURE, stock::name ( PASSES_PICTURE ) ) >= 0 ) {
+
+			finished = filters_between ( paint.on, target.lit_width, target.lit_height, false, target.before_passes );
+
+		} else {
+
+			gpu::texture_destroy ( paint.on, target.before_passes );
+			target.before_passes = gpu::texture ( );
+
+		}
+
+		target.flat = lit;
+		fine = fine && ( passes_replace ( request.view.passes, pass_stage::PICTURE ) || staging_finish ( paint, list, request.view, lit, target, finished ) ) && staging_passes ( paint, list, request.view, seen, pass_stage::PICTURE, finished, target, picture, finished );
+		fine = fine && staging_filter ( paint, list, request.view, seen, false, picture, target, picture );
 
 		if ( fine && ( !request.view.over_items.empty ( ) || !request.view.over_lines.empty ( ) ) )
 			fine = staging_draw ( paint, list, request.view, target, request.view.view_projection, request.view.over_light, true ) && post_over ( paint.post, list, target.light, target.color, target.lit_width, target.lit_height );
 
-		if ( fine && target.shown.value )
-			fine = enlarging_draw ( paint.post, list, target.color, target.shown, request.view.scaling.sharp );
+		fine = fine && staging_shown ( paint, list, request.view, seen, target );
+		passes_turn ( paint.on, target.passed );
 
 		if ( fine && !request.view.into.empty ( ) )
 			fine = living_show ( paint.meshes, list, request.view.into, target.shown.value ? target.shown : target.color, request.view.into_size [ 0 ], request.view.into_size [ 1 ] );
@@ -950,6 +966,20 @@ bool graphics::staging_draw ( canvas& paint, gpu::commands list, const scene_vie
 
 	}
 
+	solid_break broken;
+	staging_solid solid;
+
+	solid.paint = &paint;
+	solid.view = &view;
+	solid.view_projection = view_projection;
+	solid.target = &target;
+	solid.behind = &behind;
+	broken.work = staging_solids;
+	broken.data = &solid;
+
+	if ( !over && passes_count ( view.passes, pass_stage::SOLID ) > 0 )
+		paint.meshes.broken = &broken;
+
 	if ( !over )
 		paint.meshes.laid = { &view.splats, &target.veil, static_cast < float > ( target.width ), static_cast < float > ( target.height ) };
 
@@ -959,6 +989,7 @@ bool graphics::staging_draw ( canvas& paint, gpu::commands list, const scene_vie
 		fine = fine && outlines_draw ( paint.outlines, paint.meshes, list, target.sifted, target.samples );
 
 	paint.meshes.carding = false;
+	paint.meshes.broken = nullptr;
 	paint.meshes.behind = nullptr;
 	paint.meshes.mixing = mixing_scene ( );
 	paint.meshes.nearby = nullptr;
@@ -1129,6 +1160,87 @@ bool graphics::staging_flares ( canvas& paint, gpu::commands list, const scene_v
 
 }
 
+bool graphics::staging_shown ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, scene_target& target ) {
+
+	gpu::texture into = target.shown.value ? target.shown : target.color;
+	bool changed = passes_last ( view.passes, pass_stage::SHOWN, stock::name ( PASSES_PICTURE ) ) >= 0;
+	gpu::texture from = into;
+
+	if ( changed ) {
+
+		const gpu::texture_desc* about = gpu::texture_about ( paint.on, into );
+
+		from = filters_between ( paint.on, about->width, about->height, false, target.before_shown );
+
+	} else {
+
+		gpu::texture_destroy ( paint.on, target.before_shown );
+		target.before_shown = gpu::texture ( );
+
+	}
+
+	bool fine = !changed || from.value;
+
+	if ( target.shown.value )
+		fine = fine && enlarging_draw ( paint.post, list, target.color, from, view.scaling.sharp );
+	else if ( changed )
+		fine = fine && passes_copy ( paint.post, paint.passes, list, into, from );
+
+	return fine && staging_passes ( paint, list, view, view_projection, pass_stage::SHOWN, from, target, into, from );
+
+}
+
+bool graphics::staging_solids ( gpu::commands list, void* data ) {
+
+	staging_solid& solid = *static_cast < staging_solid* > ( data );
+	gpu::texture lit = solid.target->light;
+	bool fine = behind_stop ( list, *solid.behind ) && staging_passes ( *solid.paint, list, *solid.view, solid.view_projection, pass_stage::SOLID, lit, *solid.target, gpu::texture ( ), lit );
+
+	fine = behind_go ( list, *solid.behind ) && fine;
+
+	return fine && ( lit.value == solid.target->light.value || passes_lay ( solid.paint->post, solid.paint->passes, list, lit, solid.target->width, solid.target->height, solid.target->samples ) );
+
+}
+
+void graphics::staging_filter_run ( const scene_view& view, const scene_target& target, const float* view_projection, filter_run& out ) {
+
+	out.items = &view.filters;
+	out.surfaces = view.deep_filters ? &target.creases : nullptr;
+	out.marks = target.marks.width > 0 ? &target.marks : nullptr;
+	out.view_projection = view_projection;
+	out.eye = view.eye;
+	out.time = view.time;
+	out.quality = view.light.quality;
+	out.width = target.lit_width;
+	out.height = target.lit_height;
+
+}
+
+bool graphics::staging_passes ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, pass_stage stage, gpu::texture from, scene_target& target, gpu::texture into, gpu::texture& out ) {
+
+	pass_order order;
+
+	if ( passes_count ( view.passes, stage ) == 0 )
+		return true;
+
+	const gpu::texture_desc* about = gpu::texture_about ( paint.on, from );
+
+	staging_filter_run ( view, target, view_projection, order.run );
+	order.items = &view.passes;
+	order.from = from;
+	order.into = into;
+	order.kept = &target.passed;
+	order.stage = stage;
+	order.run.width = about->width;
+	order.run.height = about->height;
+
+	if ( stage == pass_stage::PICTURE )
+		order.light = target.flat;
+
+	return passes_draw ( paint.meshes, paint.post, paint.passes, list, order, out );
+
+}
+
 bool graphics::staging_filter ( canvas& paint, gpu::commands list, const scene_view& view, const float* view_projection, bool light, gpu::texture from, scene_target& target, gpu::texture& out ) {
 
 	gpu::texture* kept = light ? target.filtered.light : target.filtered.shown;
@@ -1144,15 +1256,7 @@ bool graphics::staging_filter ( canvas& paint, gpu::commands list, const scene_v
 
 	}
 
-	run.items = &view.filters;
-	run.surfaces = view.deep_filters ? &target.creases : nullptr;
-	run.marks = target.marks.width > 0 ? &target.marks : nullptr;
-	run.view_projection = view_projection;
-	run.eye = view.eye;
-	run.time = view.time;
-	run.quality = view.light.quality;
-	run.width = target.lit_width;
-	run.height = target.lit_height;
+	staging_filter_run ( view, target, view_projection, run );
 
 	return filters_draw ( paint.meshes, paint.post, paint.filters, list, run, light, from, light ? gpu::texture ( ) : target.color, kept, out );
 

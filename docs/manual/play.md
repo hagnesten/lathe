@@ -1448,6 +1448,47 @@ A saved file is used at once, and a mistake is named in the Console while the la
 
 A filter can also be drawn as a [graph](materials.md#material-graphs) instead of written: `graph_new path=graphs/dusk.wires for=filter` makes one with a `filter` node, which says what the picture becomes, and shows it in the Material Graph view. Every node for numbers, shapes, vectors and patterns works in it, and the Filter group has the picture so far, the place on the screen, the distance ahead, marks and the component's picture. Name the `.wires` file in `file` like any other filter.
 
+### Your own passes
+
+A filter changes the picture and is done. A pass may also make pictures of its own, which other passes read by name: light blurred at half size, a mask, a trail kept from frame to frame. It is a `.shade` file with one function that says what is written at a pixel, named in the `file` of a `pass_3d`:
+
+```
+float4 pass ( filter_place at ) {
+	float3 sharp = first_at ( at.uv ).rgb;
+	float3 soft = second_at ( at.uv ).rgb;
+	return float4 ( lerp ( sharp, soft, saturate ( distance_at ( at.uv ) * at.own.x ) ), 1.0 );
+}
+```
+
+With `first` set to `light`, `second` to `soft` and `writes` left empty, that one blurs what is far, where a pass before it wrote `soft`. On a camera's entity a pass belongs to that camera; anywhere else it runs for every 3D camera, and beside a `zone_3d` only while the camera is in the zone. Up to 16 may run for one camera.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `file` | empty | the `.shade` file |
+| `picture` | empty | a picture the code may read with `picture_at` |
+| `first`, `second`, `third` | empty | what `first_at`, `second_at` and `third_at` read: `light`, `picture`, or a name another pass writes |
+| `writes` | empty | the name of what it makes; empty changes the frame itself |
+| `own` | 0 0 0 0 | four numbers the code reads as `at.own` |
+| `size` | 1 | how large a named picture is beside the frame, from 0.0625 to 1 |
+| `order` | 0 | passes of one point with a lower number come first |
+| `stage` | `picture` | the point of the frame where it runs |
+| `keep` | false | keeps a named picture for the next frame, where the pass can read what it wrote before |
+
+| `stage` | Runs | The frame there is |
+| --- | --- | --- |
+| `solid` | after solid things and the sky, before see-through things, which are drawn over what it wrote | `light` |
+| `light` | after everything is drawn, before filters of the `light` stage, glow, exposure and tone | `light` |
+| `picture` | once the frame is finished, before filters of the `picture` stage | `picture`; `light` can be read too |
+| `shown` | last, at the size of the screen, after a picture drawn small is enlarged | `picture` |
+
+The code has everything a filter has except `color_at`: `at`, `distance_at`, `mark_at`, `mark_distance_at` and `picture_at`. It returns four numbers; give the frame itself an alpha of 1. Named pictures hold numbers above 1 and below 0.
+
+- **Add.** A pass is a component, so a script adds one with the entity it is on, and changes `own` and the names it reads while the game runs.
+- **Drop.** A pass whose picture nobody reads is not drawn. Hiding or removing its entity takes it out.
+- **Replace.** The first pass of the `picture` stage that writes the frame without reading `picture` takes the place of Lathe's own finishing: glow, exposure, tone, grading and grain are then left out, not drawn and covered. `mirror_3d`, `spill_3d` and the other effects before it go with their components.
+
+A name lasts for the point where it is written. With `keep` it is also there at later points of the frame, and at earlier ones a frame late. A pass that reads a name nobody writes gets black, and the Console says so once. The order, the memory of the pictures and what is not needed come from a [frame graph](frame-graph.md), and each pass shows in the [profiler](profiler.md) under the name of its file. The Scene view runs no passes.
+
 ### A camera in a picture
 
 ![A guard's desk with three screens, each showing what a camera elsewhere sees: a dock, a gate, and a store in green through a filter drawn as a graph](../media/monitors.png)

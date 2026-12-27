@@ -21,6 +21,7 @@
 #include "graphics/behind/behind.h"
 #include "graphics/mixing/mixing.h"
 #include "graphics/filters/filters.h"
+#include "graphics/passes/passes.h"
 #include "graphics/flares/flares.h"
 #include "graphics/hazes/hazes.h"
 #include "graphics/clouds/clouds.h"
@@ -76,6 +77,7 @@ namespace graphics {
 		stock::list < cord_mesh > cords;
 		stock::list < streak_mover > movers;
 		stock::list < filter_item > filters;
+		stock::list < pass_item > passes;
 		stock::list < living_item > living;
 		stock::list < splat_item > splats;
 		stock::list < herd_item > herds;
@@ -189,6 +191,10 @@ namespace graphics {
 		mark_picture marks;
 		focus_picture focus;
 		filter_picture filtered;
+		stock::list < pass_kept > passed;
+		gpu::texture before_passes;
+		gpu::texture before_shown;
+		gpu::texture flat;
 		flare_picture flared;
 		haze_picture hazed;
 		cloud_picture clouded;
@@ -322,6 +328,7 @@ namespace graphics {
 		streak_drawer streaks;
 		post_drawer post;
 		stock::list < filter_slot > filters;
+		pass_state passes;
 		flare_drawer flares;
 		haze_drawer hazes;
 		cloud_drawer clouds;

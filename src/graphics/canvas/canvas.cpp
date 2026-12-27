@@ -31,6 +31,7 @@ void graphics::canvas_scene_clear ( scene_view& view ) {
 	view.cords.clear ( );
 	view.movers.clear ( );
 	view.filters.clear ( );
+	view.passes.clear ( );
 	view.flares.clear ( );
 	view.living.clear ( );
 	view.herds.clear ( );
@@ -120,6 +121,7 @@ void graphics::canvas_stop ( canvas& paint ) {
 		streaks_end ( paint.streaks );
 
 	filters_end ( paint.post, paint.filters );
+	passes_end ( paint.post, paint.passes );
 
 	if ( gpu::device_valid ( paint.flares.on ) )
 		flares_end ( paint.flares );
@@ -918,6 +920,9 @@ bool graphics::canvas_ready ( canvas& paint, const ready_wish& wish ) {
 	for ( const stock::text& file : wish.filters )
 		filters_file ( paint.meshes, paint.post, paint.filters, stock::name ( file.get ( ) ) );
 
+	for ( const stock::text& file : wish.passes )
+		filters_file ( paint.meshes, paint.post, paint.passes.slots, stock::name ( file.get ( ) ), passes_compile );
+
 	if ( wish.traced && ( staging_rays_given ( paint ) || paint.meshes.rules.wants ( cull_rule::OWN_RAYS ) ) )
 		fine = staging_traced_start ( paint ) && fine;
 
@@ -1137,6 +1142,7 @@ int32_t graphics::canvas_reload ( canvas& paint, const stock::text& path ) {
 		paint.meshes.said = notes ( );
 		done += modeling_reload ( paint.meshes, path );
 		done += filters_reload ( paint.meshes, paint.post, paint.filters, path );
+		done += filters_reload ( paint.meshes, paint.post, paint.passes.slots, path, passes_compile );
 
 	}
 
@@ -2071,6 +2077,9 @@ void graphics::canvas_target_end ( canvas& paint, scene_target& target ) {
 	clouds_drop ( paint.on, target.clouded );
 	filters_drop ( paint.on, target.filtered.light );
 	filters_drop ( paint.on, target.filtered.shown );
+	passes_drop ( paint.on, target.passed );
+	gpu::texture_destroy ( paint.on, target.before_passes );
+	gpu::texture_destroy ( paint.on, target.before_shown );
 	streaks_drop ( paint.on, target.motion );
 	mirrors_drop ( paint.behind, target.mirror );
 	silvers_drop ( paint.on, target.silvers );

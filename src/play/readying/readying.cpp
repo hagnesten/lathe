@@ -115,6 +115,25 @@ void play::readying_world ( world::world& in, graphics::ready_wish& out ) {
 
 	}
 
+	walk = world::query_walk ( );
+
+	while ( world::query_each ( in, in.types.pass_3d, walk, chunk ) ) {
+
+		for ( int32_t r = 0; r < chunk.count; r++ ) {
+
+			lathe::pass_3d pass;
+
+			world::cells_read ( in, chunk.ids [ r ], in.types.pass_3d, pass );
+
+			stock::text file ( world::cells_text ( in, pass.file ) );
+
+			if ( !file.empty ( ) && out.passes.find ( file ) < 0 )
+				out.passes.push ( file );
+
+		}
+
+	}
+
 	livening_gather ( in, out.living );
 	livening_herds ( in, out.herds );
 
@@ -221,7 +240,7 @@ void play::readying_scene ( const stock::text& path, graphics::ready_wish& out )
 	stock::text words ( reinterpret_cast < const char* > ( bytes.data ( ) ), bytes.count ( ) );
 
 	out.liquids = out.liquids || words.find ( " liquid_3d" ) >= 0;
-	out.surfaces = out.surfaces || words.find ( " crease_3d" ) >= 0 || words.find ( " filter_3d" ) >= 0 || words.find ( " flare_3d" ) >= 0 || words.find ( " beam_3d" ) >= 0 || words.find ( " mist_3d" ) >= 0 || words.find ( " cloud_3d" ) >= 0 || words.find ( " focus_3d" ) >= 0 || words.find ( " motion_3d" ) >= 0 || words.find ( " mirror_3d" ) >= 0 || words.find ( " spill_3d" ) >= 0 || words.find ( " decal_3d" ) >= 0 || words.find ( " water_3d" ) >= 0 || words.find ( " light_3d.contact" ) >= 0 || words.find ( " light_3d.traced" ) >= 0;
+	out.surfaces = out.surfaces || words.find ( " crease_3d" ) >= 0 || words.find ( " filter_3d" ) >= 0 || words.find ( " pass_3d" ) >= 0 || words.find ( " flare_3d" ) >= 0 || words.find ( " beam_3d" ) >= 0 || words.find ( " mist_3d" ) >= 0 || words.find ( " cloud_3d" ) >= 0 || words.find ( " focus_3d" ) >= 0 || words.find ( " motion_3d" ) >= 0 || words.find ( " mirror_3d" ) >= 0 || words.find ( " spill_3d" ) >= 0 || words.find ( " decal_3d" ) >= 0 || words.find ( " water_3d" ) >= 0 || words.find ( " light_3d.contact" ) >= 0 || words.find ( " light_3d.traced" ) >= 0;
 	out.traced = out.traced || words.find ( " mirror_3d" ) >= 0 || words.find ( " spill_3d" ) >= 0 || words.find ( " light_3d.traced" ) >= 0 || words.find ( " crease_3d.rays_reach" ) >= 0;
 	out.surrounds = out.surrounds || words.find ( " surround_3d" ) >= 0;
 	out.clouds = out.clouds || words.find ( " cloud_3d" ) >= 0;

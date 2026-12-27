@@ -23,6 +23,9 @@ namespace world {
 	inline constexpr const char* rows_words < lathe::filter_3d_stage > [ ] = { "picture", "light" };
 
 	template < >
+	inline constexpr const char* rows_words < lathe::pass_3d_stage > [ ] = { "picture", "light", "solid", "shown" };
+
+	template < >
 	inline constexpr const char* rows_words < lathe::post_3d_see_through > [ ] = { "sorted", "mixed" };
 
 	template < >
@@ -159,6 +162,24 @@ namespace world {
 		ROWS_FIELD ( lathe::filter_3d, order, .tip = "Filters with a lower number come first" ),
 		ROWS_FIELD ( lathe::filter_3d, stage, .names = rows_names < lathe::filter_3d_stage > ( ), .tip = "Picture changes what is shown; light changes the scene's light, before glow, exposure and tone" ),
 		ROWS_FIELD ( lathe::filter_3d, spare, .spare = true )
+
+	};
+
+	template < >
+	inline constexpr field_row rows_fields < lathe::pass_3d > [ ] = {
+
+		ROWS_FIELD ( lathe::pass_3d, file, .asset = TYPES_ASSET_CODE, .tip = "The .shade file whose pass function says what is written" ),
+		ROWS_FIELD ( lathe::pass_3d, picture, .asset = TYPES_ASSET_PICTURE, .tip = "A picture the code may read with picture_at" ),
+		ROWS_FIELD ( lathe::pass_3d, first, .tip = "What first_at reads: light, picture, or a name another pass writes" ),
+		ROWS_FIELD ( lathe::pass_3d, second, .tip = "What second_at reads" ),
+		ROWS_FIELD ( lathe::pass_3d, third, .tip = "What third_at reads" ),
+		ROWS_FIELD ( lathe::pass_3d, writes, .tip = "The name of what it makes, for later passes; empty changes the frame itself" ),
+		ROWS_FIELD ( lathe::pass_3d, own, .tip = "Four numbers the code reads as at.own" ),
+		ROWS_FIELD ( lathe::pass_3d, size, .least = 0.0625, .most = 1.0, .tip = "How large what it makes is, beside the frame" ),
+		ROWS_FIELD ( lathe::pass_3d, order, .tip = "Passes with a lower number come first" ),
+		ROWS_FIELD ( lathe::pass_3d, stage, .names = rows_names < lathe::pass_3d_stage > ( ), .tip = "Solid runs before see-through things, light before glow and exposure, picture once the frame is finished, shown last at the size of the screen" ),
+		ROWS_FIELD ( lathe::pass_3d, keep, .tip = "Keeps what it makes for the next frame, where it can read it" ),
+		ROWS_FIELD ( lathe::pass_3d, spare, .spare = true )
 
 	};
 

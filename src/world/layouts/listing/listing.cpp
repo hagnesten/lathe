@@ -250,6 +250,7 @@ constinit const world::type_row world::listing_rows [ ] = {
 	ROWS_TYPE ( lathe::materials_3d, materials_3d ),
 	ROWS_TYPE ( lathe::values_3d, values_3d ),
 	ROWS_TYPE ( lathe::filter_3d, filter_3d ),
+	ROWS_TYPE ( lathe::pass_3d, pass_3d ),
 	ROWS_TYPE ( lathe::camera_picture, camera_picture ),
 	ROWS_TYPE ( lathe::live_picture, live_picture ),
 	ROWS_TYPE ( lathe::live_buffer, live_buffer ),
