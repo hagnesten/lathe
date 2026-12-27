@@ -41,7 +41,7 @@ bool graphics::staging_light ( canvas& paint, gpu::commands list, const scene_vi
 	bool fine = silvers_draw ( paint, list, view, seen, target ) && staging_sift ( paint, list, view, target, seen );
 
 	if ( staging_nearby ( view ) )
-		fine = fine && staging_surfaces ( paint, list, view, target, seen );
+		fine = fine && staging_surfaces ( paint, list, view, target, seen, staging_glossy ( paint, view ) );
 	else if ( target.creases.width > 0 )
 		creases_drop ( paint.creases, target.creases );
 
@@ -391,7 +391,7 @@ bool graphics::staging_shadows ( canvas& paint, gpu::commands list, scene_view& 
 
 bool graphics::staging_traced ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, gpu::texture& light ) {
 
-	return ( !staging_nearby ( view ) || staging_surfaces ( paint, list, view, target, view.view_projection ) ) && staging_movers ( paint, list, view, view.view_projection, target ) && developing_take ( *paint.still, paint.on, list, view, paint.content_root, target.width, target.height, light );
+	return ( !staging_nearby ( view ) || staging_surfaces ( paint, list, view, target, view.view_projection, false ) ) && staging_movers ( paint, list, view, view.view_projection, target ) && developing_take ( *paint.still, paint.on, list, view, paint.content_root, target.width, target.height, light );
 
 }
 
@@ -551,9 +551,11 @@ bool graphics::staging_creased_fit ( canvas& paint, bool wanted, scene_target& t
 
 }
 
-bool graphics::staging_gloss ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection, bool wanted ) {
+bool graphics::staging_gloss ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection ) {
 
-	if ( !wanted )
+	meshes_blended_order ( paint.meshes, view.eye, view.light.origin, view.standing, view.items.data ( ), view.items.count ( ) );
+
+	if ( paint.meshes.blended.empty ( ) )
 		return true;
 
 	if ( !meshes_samples ( paint.meshes, 1 ) || !meeting_gloss_begin ( list, paint.meeting, target.creases, target.gloss ) )
@@ -561,12 +563,30 @@ bool graphics::staging_gloss ( canvas& paint, gpu::commands list, const scene_vi
 
 	paint.meshes.glossing = true;
 
-	bool fine = meshes_draw ( paint.meshes, list, view_projection, view.eye, static_cast < float > ( target.lit_height ), view.light, view.standing, view.items.data ( ), view.items.count ( ) );
+	bool fine = meshes_clear_draw ( paint.meshes, list, view_projection, view.eye, view.light, view.standing, view.items.data ( ), view.items.count ( ) );
 
 	paint.meshes.glossing = false;
 	gpu::pass_end ( list );
 
 	return fine;
+
+}
+
+bool graphics::staging_glossy ( const canvas& paint, const scene_view& view ) {
+
+	bool given = staging_rays_given ( paint );
+	bool own = !given && paint.meshes.rules.wants ( cull_rule::OWN_RAYS );
+	bool able = given || ( own && paint.meshes.rules.wants ( cull_rule::OWN_RAYS_ALL ) );
+
+	if ( view.light.output != MESH_OUTPUT_LIT || !( given || own ) )
+		return false;
+
+	bool glossy = ( able && view.post.mirror.strength > 0.0f && view.post.mirror.rays > 0.0f ) || ( view.post.spill.strength > 0.0f && view.post.spill.rays > 0.0f ) || ( able && view.light.sun_traced && view.light.sun_shadows );
+
+	for ( int32_t i = 0; able && !glossy && i < view.light.lamps.count ( ); i++ )
+		glossy = view.light.lamps [ i ].traced && view.light.lamps [ i ].shadows;
+
+	return glossy;
 
 }
 
@@ -588,7 +608,7 @@ bool graphics::staging_rays ( canvas& paint, gpu::commands list, const scene_vie
 
 	const crease_settings& crease = view.post.crease;
 	bool creased = able && crease.strength > 0.0f && crease.rays_reach > 0.0f;
-	bool glossy = mirrored > 0.0f || spilled > 0.0f || sunned || lamped;
+	bool glossy = staging_glossy ( paint, view );
 	bool wanted = glossy || creased;
 
 	if ( !staging_creased_fit ( paint, creased && staging_traced_start ( paint ), target ) )
@@ -609,9 +629,6 @@ bool graphics::staging_rays ( canvas& paint, gpu::commands list, const scene_vie
 
 	if ( !wanted )
 		return true;
-
-	if ( !staging_gloss ( paint, list, view, target, view_projection, glossy ) )
-		return false;
 
 	float reach = stock::max ( mirrored > 0.0f ? mirror.rays_reach : 0.0f, spilled > 0.0f ? spill.reach : 0.0f );
 
@@ -765,7 +782,7 @@ bool graphics::staging_sift ( canvas& paint, gpu::commands list, const scene_vie
 
 }
 
-bool graphics::staging_surfaces ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection ) {
+bool graphics::staging_surfaces ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection, bool glossy ) {
 
 	tools::mark_scope marked ( "surfaces", tools::mark_group::PASS );
 	crease_picture& into = target.creases;
@@ -777,17 +794,19 @@ bool graphics::staging_surfaces ( canvas& paint, gpu::commands list, const scene
 	if ( into.width > 0 && into.lit != lit )
 		creases_drop ( paint.creases, into );
 
-	if ( ( into.width == 0 && !creases_make ( paint.creases, target.width, target.height, lit, into ) ) || !meshes_samples ( paint.meshes, 1 ) || !creases_surface ( list, paint.creases, into ) )
+	if ( ( into.width == 0 && !creases_make ( paint.creases, target.width, target.height, lit, into ) ) || ( glossy && !staging_traced_start ( paint ) ) || ( glossy && !meeting_gloss_make ( paint.meeting, target.width, target.height, target.gloss ) ) || !meshes_samples ( paint.meshes, glossy ? SAMPLING_PAIR : 1 ) || !creases_surface ( list, paint.creases, into, glossy ? target.gloss : gpu::texture ( ) ) )
 		return false;
 
 	paint.meshes.surfacing = true;
+	paint.meshes.pairing = glossy;
 
 	bool fine = meshes_draw ( paint.meshes, list, view_projection, view.eye, static_cast < float > ( target.lit_height ), view.light, view.standing, view.items.data ( ), view.items.count ( ) );
 
 	paint.meshes.surfacing = false;
+	paint.meshes.pairing = false;
 	gpu::pass_end ( list );
 
-	return fine;
+	return fine && ( !glossy || staging_gloss ( paint, list, view, target, view_projection ) );
 
 }
 

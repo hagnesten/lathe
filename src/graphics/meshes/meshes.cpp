@@ -1545,7 +1545,7 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	shade = lampshades_sun ( drawer, light, head );
 
 	if ( drawer.surfacing )
-		head [ MESH_LIGHT_OUTPUT * 4 ] = static_cast < float > ( MESH_OUTPUT_SURFACE );
+		head [ MESH_LIGHT_OUTPUT * 4 ] = static_cast < float > ( MESH_OUTPUT_SURFACE ) + ( drawer.pairing ? MESH_OUTPUT_PAIRED : 0.0f );
 	else if ( drawer.spreading )
 		head [ MESH_LIGHT_OUTPUT * 4 ] = static_cast < float > ( MESH_OUTPUT_SOFT );
 	else if ( drawer.marking )
@@ -1578,7 +1578,7 @@ bool graphics::meshes_lamps_write ( mesh_drawer& drawer, const float* view_proje
 	const float quality [ 4 ] = { light.quality, drawer.traced.value ? drawer.mirror.settings.rays_rough : 0.0f, drawer.meeting == meeting_kind::NONE ? drawer.mirror.settings.strength : static_cast < float > ( static_cast < int32_t > ( drawer.meeting ) - static_cast < int32_t > ( meeting_kind::MIRROR ) ), static_cast < float > ( drawer.extra_at / 16 ) };
 	const float spill [ 4 ] = { drawer.spilled.value ? drawer.spill : 0.0f, drawer.sunned.value ? ( drawer.sun_lacking ? 2.0f : 1.0f ) : 0.0f, static_cast < float > ( drawer.met_turn ), drawer.meeting == meeting_kind::NONE ? 0.0f : drawer.met_spill };
 
-	const float sampled [ 4 ] = { static_cast < float > ( drawer.samples ), drawer.silvers ? static_cast < float > ( drawer.silvers->looks.count ( ) ) : 0.0f, static_cast < float > ( silvers_at / 16 ), drawer.baked.grids.empty ( ) || drawer.baked.strength <= 0.0f ? 0.0f : static_cast < float > ( dots_at / 16 ) + static_cast < float > ( drawer.baked.grids.count ( ) ) / 32.0f };
+	const float sampled [ 4 ] = { static_cast < float > ( sampling_points ( drawer.samples ) ), drawer.silvers ? static_cast < float > ( drawer.silvers->looks.count ( ) ) : 0.0f, static_cast < float > ( silvers_at / 16 ), drawer.baked.grids.empty ( ) || drawer.baked.strength <= 0.0f ? 0.0f : static_cast < float > ( dots_at / 16 ) + static_cast < float > ( drawer.baked.grids.count ( ) ) / 32.0f };
 
 	stock::bytes_copy ( into + MESH_LIGHT_MORE * 16, more, sizeof ( more ) );
 	stock::bytes_copy ( into + MESH_LIGHT_CLOUDS * 16, clouds, sizeof ( clouds ) );
@@ -1654,7 +1654,7 @@ bool graphics::meshes_standing_draw ( mesh_drawer& drawer, gpu::commands list, c
 	kept.sees = light.sees;
 	kept.reach = wind_reach_most ( drawer, standing );
 	kept.hides = drawer.repeats.cut.hides;
-	kept.pixels_high = pixels_high * stock::sqrt ( static_cast < float > ( drawer.samples ) );
+	kept.pixels_high = pixels_high * stock::sqrt ( static_cast < float > ( sampling_points ( drawer.samples ) ) );
 
 	if ( !eclipses_still ( drawer, kept ) )
 		return standing_draw ( drawer.standing, list, kept, constants );
@@ -1674,7 +1674,7 @@ bool graphics::meshes_standing_draw ( mesh_drawer& drawer, gpu::commands list, c
 	if ( noted && !ledgers_draw ( drawer, list, ledger, kept, store, constants ) )
 		return false;
 
-	return sifting_draw ( drawer.on, list, drawer.eclipsed->still, kept, store, constants, drawer.samples == drawer.eclipsed->samples ? sift_part::ALL : sift_part::NEARBY, noted );
+	return sifting_draw ( drawer.on, list, drawer.eclipsed->still, kept, store, constants, sampling_points ( drawer.samples ) == drawer.eclipsed->samples ? sift_part::ALL : sift_part::NEARBY, noted );
 
 }
 
@@ -1811,6 +1811,19 @@ bool graphics::meshes_bodies_draw ( mesh_drawer& drawer, gpu::commands list, con
 	fine = fine && meshes_draw_solids ( drawer, list, items, count, false );
 
 	return fine && meshes_draw_files ( drawer, list, items, count, false, MESH_BLEND_OPAQUE ) && sheets_draw ( drawer, list, items, count, false ) && meshes_draw_pictures ( drawer, list, items, count, false ) && reliefs_draw ( drawer, list, constants, lamp_set, items, count ) && meshes_draw_skinned ( drawer, list, constants, MESH_DRAW_DATA, lamp_set, items, count, false, MESH_BLEND_OPAQUE ) && ( !drawer.decals || drawer.decals->empty ( ) || decals_draw ( drawer, list, constants, lamp_set, *drawer.decals ) ) && ( !laid || ( laying_points ( drawer, list, constants, lamp_set ) && laying_splats ( drawer, list, constants, lamp_set ) ) ) && ( solids || meshes_draw_blended ( drawer, list, constants, lamp_offset, eye, light.origin, standing, items, count ) );
+
+}
+
+bool graphics::meshes_clear_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count ) {
+
+	float constants [ MESH_DRAW_DATA / 4 ];
+	int64_t lamp_offset = 0;
+
+	drawer.way = sampling_way::PLAIN;
+	drawer.painting = -1;
+	meshes_constants ( view_projection, eye, light, constants );
+
+	return meshes_lamps_write ( drawer, view_projection, eye, light, lamp_offset, constants [ 31 ] ) && meshes_draw_blended ( drawer, list, constants, lamp_offset, eye, light.origin, standing, items, count );
 
 }
 

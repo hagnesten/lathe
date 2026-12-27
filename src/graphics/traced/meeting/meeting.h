@@ -131,7 +131,9 @@ namespace graphics {
 
 	void meeting_drop ( meeting_drawer& drawer, meeting_picture& which );
 
-	bool meeting_gloss_begin ( gpu::commands list, meeting_drawer& drawer, const crease_picture& surfaces, gpu::texture& into );
+	bool meeting_gloss_make ( meeting_drawer& drawer, int32_t width, int32_t height, gpu::texture& into );
+
+	bool meeting_gloss_begin ( gpu::commands list, meeting_drawer& drawer, const crease_picture& surfaces, gpu::texture into );
 
 	bool meeting_draw ( meeting_drawer& drawer, mesh_drawer& meshes, const around_state& around, gpu::commands list, const meeting_view& view, const meeting_picture& into );
 

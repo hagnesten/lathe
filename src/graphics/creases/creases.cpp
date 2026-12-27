@@ -438,12 +438,13 @@ void graphics::creases_head ( const crease_picture& of, const float* view_projec
 	out [ 7 ] = !of.traced ? 0.0f : of.lit ? 2.0f : 1.0f;
 
 }
-bool graphics::creases_surface ( gpu::commands list, crease_drawer& drawer, const crease_picture& into ) {
+bool graphics::creases_surface ( gpu::commands list, crease_drawer& drawer, const crease_picture& into, gpu::texture gloss ) {
 
 	gpu::pass_desc pass;
 
 	pass.colors [ 0 ].target = gpu::texture_view ( drawer.on, into.facing );
-	pass.color_count = 1;
+	pass.colors [ 1 ].target = gpu::texture_view ( drawer.on, gloss );
+	pass.color_count = gloss.value ? 2 : 1;
 	pass.depth.target = gpu::texture_view ( drawer.on, into.deep );
 	pass.depth.clear.depth = 0.0f;
 	pass.width = into.width;

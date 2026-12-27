@@ -103,6 +103,7 @@
 #define MESH_OUTPUT_NORMAL 2
 #define MESH_OUTPUT_DEPTH 3
 #define MESH_OUTPUT_SURFACE 4
+#define MESH_OUTPUT_PAIRED 0.25f
 #define MESH_SKY_SIDE 4096
 #define MESH_SKY_SH_SIDE 256
 #define MESH_SKY_BRIGHTEST 60000.0f
@@ -472,6 +473,7 @@ namespace graphics {
 		gpu::texture cloud_shade;
 		int32_t cloud_binding = 0;
 		bool surfacing = false;
+		bool pairing = false;
 		bool spreading = false;
 		bool marking = false;
 		bool glossing = false;
@@ -710,6 +712,8 @@ namespace graphics {
 	const mesh_model_slot* meshes_wall ( const mesh_drawer& drawer, const mesh_item& item );
 
 	void meshes_shroud ( mesh_drawer& drawer, const float* view_projection, const float* eye, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count );
+
+	bool meshes_clear_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count );
 
 	bool meshes_bodies_draw ( mesh_drawer& drawer, gpu::commands list, const float* view_projection, const float* eye, float pixels_high, const mesh_light& light, const solid_batch* standing, const mesh_item* items, int32_t count );
 

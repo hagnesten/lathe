@@ -36,7 +36,9 @@ namespace graphics {
 
 	bool staging_creased_fit ( canvas& paint, bool wanted, scene_target& target );
 
-	bool staging_gloss ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection, bool wanted );
+	bool staging_gloss ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection );
+
+	bool staging_glossy ( const canvas& paint, const scene_view& view );
 
 	bool staging_rays ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection );
 
@@ -50,7 +52,7 @@ namespace graphics {
 
 	bool staging_sift ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* seen );
 
-	bool staging_surfaces ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection );
+	bool staging_surfaces ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection, bool glossy );
 
 	bool staging_spread ( canvas& paint, gpu::commands list, const scene_view& view, scene_target& target, const float* view_projection );
 

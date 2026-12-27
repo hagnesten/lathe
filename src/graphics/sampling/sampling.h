@@ -4,7 +4,8 @@
 #include "gpu/pipelines/pipelines.h"
 #include "gpu/device/device.h"
 
-#define SAMPLING_COUNTS 4
+#define SAMPLING_COUNTS 5
+#define SAMPLING_PAIR 16
 #define SAMPLING_WAYS 3
 
 namespace graphics {
@@ -30,6 +31,10 @@ namespace graphics {
 	int32_t sampling_fit ( gpu::device on, int32_t samples );
 
 	int32_t sampling_slot ( int32_t samples );
+
+	int32_t sampling_points ( int32_t samples );
+
+	void sampling_shape ( gpu::pipeline_desc& desc, int32_t samples );
 
 	void sampling_turn ( gpu::device on, sampling_way way, gpu::pipeline_desc& desc );
 

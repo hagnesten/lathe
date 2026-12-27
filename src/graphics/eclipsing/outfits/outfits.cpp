@@ -23,10 +23,9 @@ constinit const char* const graphics::outfits_source =
 	"\tlook_chosen ( from.fill.x );\n"
 	"\tworn.fill.x = 0.0;\n"
 	"\tuint covered;\n"
-	"\tfloat4 color = mesh_surface_over ( worn, mesh_samples ( ), covered );\n"
-	"\tmesh_shown out = mixing_shown ( color, from.world - mesh_camera.eye.xyz );\n"
-	"\tout.covered = covered;\n"
-	"\treturn out;\n"
+	"\tfloat4 gloss;\n"
+	"\tfloat4 color = mesh_surface_over ( worn, mesh_samples ( ), covered, gloss );\n"
+	"\treturn mesh_told ( color, gloss, covered, from );\n"
 	"}";
 
 bool graphics::outfits_begin ( mesh_drawer& drawer, stock::text& problem ) {

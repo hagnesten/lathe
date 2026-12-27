@@ -118,10 +118,9 @@ constinit const char* const graphics::palettes_pixel_source =
 	"\tmesh_to_pixel worn = from;\n"
 	"\tworn.finish.z = min ( look_chosen ( from.finish.z ), 1.0 );\n"
 	"\tuint covered;\n"
-	"\tfloat4 color = mesh_surface_over ( worn, mesh_samples ( ), covered );\n"
-	"\tmesh_shown out = mixing_shown ( color, from.world - mesh_camera.eye.xyz );\n"
-	"\tout.covered = covered;\n"
-	"\treturn out;\n"
+	"\tfloat4 gloss;\n"
+	"\tfloat4 color = mesh_surface_over ( worn, mesh_samples ( ), covered, gloss );\n"
+	"\treturn mesh_told ( color, gloss, covered, from );\n"
 	"}";
 
 bool graphics::palettes_begin ( mesh_drawer& drawer, gpu::format color, gpu::format depth ) {

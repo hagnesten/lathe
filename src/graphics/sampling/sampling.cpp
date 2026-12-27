@@ -19,6 +19,24 @@ int32_t graphics::sampling_fit ( gpu::device on, int32_t samples ) {
 
 }
 
+int32_t graphics::sampling_points ( int32_t samples ) {
+
+	return samples == SAMPLING_PAIR ? 1 : samples;
+
+}
+
+void graphics::sampling_shape ( gpu::pipeline_desc& desc, int32_t samples ) {
+
+	desc.samples = sampling_points ( samples );
+
+	if ( samples != SAMPLING_PAIR )
+		return;
+
+	desc.colors [ 1 ] = gpu::format::RGBA16_FLOAT;
+	desc.color_count = 2;
+
+}
+
 void graphics::sampling_turn ( gpu::device on, sampling_way way, gpu::pipeline_desc& desc ) {
 
 	if ( way == sampling_way::EDGES )
@@ -53,10 +71,9 @@ gpu::pipeline graphics::sampling_take ( gpu::device on, sampled_pipeline& from, 
 
 	if ( !made.value ) {
 
-		from.desc.samples = samples;
-
 		gpu::pipeline_desc desc = from.desc;
 
+		sampling_shape ( desc, samples );
 		sampling_turn ( on, way, desc );
 		made = gpu::pipeline_make ( on, desc );
 

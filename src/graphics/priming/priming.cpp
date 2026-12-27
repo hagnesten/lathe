@@ -198,7 +198,7 @@ void graphics::priming_plan ( mesh_drawer& drawer, prime_job& job, const sampled
 		prime_pipeline one;
 		gpu::pipeline_desc desc = own.desc;
 
-		desc.samples = 1 << s;
+		sampling_shape ( desc, 1 << s );
 		one.at = at;
 		one.samples = s;
 		one.liquid = liquid;

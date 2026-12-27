@@ -90,7 +90,7 @@ namespace graphics {
 
 	void creases_head ( const crease_picture& of, const float* view_projection, const float* eye, float sun_contact, float* out );
 
-	bool creases_surface ( gpu::commands list, crease_drawer& drawer, const crease_picture& into );
+	bool creases_surface ( gpu::commands list, crease_drawer& drawer, const crease_picture& into, gpu::texture gloss );
 
 	bool creases_pass ( gpu::commands list, crease_drawer& drawer, const crease_picture& of, const crease_knobs& knobs, gpu::texture into, gpu::pipeline with, gpu::bind_set from, const char* name );
 

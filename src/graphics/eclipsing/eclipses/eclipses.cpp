@@ -313,7 +313,7 @@ void graphics::eclipses_fits ( mesh_drawer& drawer, const float* matrix, const f
 	const eclipse_view* from = drawer.eclipsed;
 	eclipse_state& state = drawer.eclipse;
 
-	state.fits = from && from->ready && drawer.way == sampling_way::PLAIN && ( drawer.samples == from->samples || drawer.samples == 1 ) && eclipses_key ( matrix, eye, pixels_high, light, standing, items, count, drawer.carding ) == from->key;
+	state.fits = from && from->ready && drawer.way == sampling_way::PLAIN && ( sampling_points ( drawer.samples ) == from->samples || sampling_points ( drawer.samples ) == 1 ) && eclipses_key ( matrix, eye, pixels_high, light, standing, items, count, drawer.carding ) == from->key;
 	state.moving = state.fits && ( from->moving.rows > 0 || from->flaked.drawn );
 
 }
@@ -322,7 +322,7 @@ bool graphics::eclipses_still ( mesh_drawer& drawer, const standing_view& kept )
 
 	const eclipse_state& state = drawer.eclipse;
 
-	if ( !state.fits || drawer.eclipsed->still.rows == 0 || ( drawer.samples != drawer.eclipsed->samples && !drawer.eclipsed->still.nearby ) )
+	if ( !state.fits || drawer.eclipsed->still.rows == 0 || ( sampling_points ( drawer.samples ) != drawer.eclipsed->samples && !drawer.eclipsed->still.nearby ) )
 		return false;
 
 	eclipses_groups ( drawer, *kept.batch, kept.shared.value != 0 );

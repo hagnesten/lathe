@@ -450,27 +450,30 @@ void graphics::meeting_drop ( meeting_drawer& drawer, meeting_picture& which ) {
 
 }
 
-bool graphics::meeting_gloss_begin ( gpu::commands list, meeting_drawer& drawer, const crease_picture& surfaces, gpu::texture& into ) {
+bool graphics::meeting_gloss_make ( meeting_drawer& drawer, int32_t width, int32_t height, gpu::texture& into ) {
+
+	gpu::texture_desc desc;
+
+	if ( into.value )
+		return true;
+
+	desc.width = width;
+	desc.height = height;
+	desc.pixels = gpu::format::RGBA16_FLOAT;
+	desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
+	desc.name = "surface gloss";
+	into = gpu::texture_make ( drawer.on, desc );
+
+	return into.value != 0;
+
+}
+
+bool graphics::meeting_gloss_begin ( gpu::commands list, meeting_drawer& drawer, const crease_picture& surfaces, gpu::texture into ) {
 
 	gpu::pass_desc pass;
 
-	if ( !into.value ) {
-
-		gpu::texture_desc desc;
-
-		desc.width = surfaces.width;
-		desc.height = surfaces.height;
-		desc.pixels = gpu::format::RGBA16_FLOAT;
-		desc.uses = GPU_TEXTURE_COLOR_TARGET | GPU_TEXTURE_SAMPLED;
-		desc.name = "surface gloss";
-		into = gpu::texture_make ( drawer.on, desc );
-
-	}
-
-	if ( !into.value )
-		return false;
-
 	pass.colors [ 0 ].target = gpu::texture_view ( drawer.on, into );
+	pass.colors [ 0 ].load = gpu::load_choice::LOAD;
 	pass.color_count = 1;
 	pass.depth.target = gpu::texture_view ( drawer.on, surfaces.deep );
 	pass.depth.load = gpu::load_choice::LOAD;
