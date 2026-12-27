@@ -4948,6 +4948,18 @@ One saved game, from `saves.look`
 | `written` | `int64_t` | `0` | When it was saved |
 | `size` | `int64_t` | `0` | Its size, in bytes |
 
+### photo_facts
+
+What is known of the photos of this session, from `photos.look`
+
+| Field | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `file` | `const char*` | `""` | The last photo that was written, with its folder; empty before the first |
+| `problem` | `const char*` | `""` | Why the last photo could not be taken; empty when it was |
+| `waiting` | `int32_t` | `0` | How many photos are asked for and not written yet |
+| `taken` | `int32_t` | `0` | How many photos were written |
+| `drawing` | `bool` | `false` | Whether this frame is drawn for a photo, so a game can leave its interface out of it |
+
 ## sketching.h
 
 ### sketch
@@ -4968,18 +4980,6 @@ A parameter of a system on the tick or in the frame: draws in the world to show 
 | `void sphere ( const sketch_point& middle, float radius )` | Draws a sphere, or a circle at a 2D place |
 | `void text ( const sketch_point& where, const char* words, const kinds&  )` | Draws words above a place. `{}` in them is filled with the values that follow |
 | `void graph ( const sketch_point& where, const float* values, int32_t count, float least, float most )` | Draws a curve through numbers in a small frame above a place |
-
-### photo_facts
-
-What is known of the photos of this session, from `photos.look`
-
-| Field | Type | Default | What it does |
-| --- | --- | --- | --- |
-| `file` | `const char*` | `""` | The last photo that was written, with its folder; empty before the first |
-| `problem` | `const char*` | `""` | Why the last photo could not be taken; empty when it was |
-| `waiting` | `int32_t` | `0` | How many photos are asked for and not written yet |
-| `taken` | `int32_t` | `0` | How many photos were written |
-| `drawing` | `bool` | `false` | Whether this frame is drawn for a photo, so a game can leave its interface out of it |
 
 ## sound.h
 
