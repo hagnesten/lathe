@@ -1,4 +1,5 @@
 #include "gpu/drawing/drawing.h"
+#include "gpu/building/building.h"
 #include "gpu/device/device.h"
 #include "gpu/frames/frames.h"
 
